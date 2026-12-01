@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -45,14 +46,14 @@ public class Battlesystem : MonoBehaviour
         dialogueBox.SetMoveNames(enemyUnit.unit.Moves);
 
 
-       // Edit later to accomodate for what I actually want to accomplish from the code.
+        // Edit later to accomodate for what I actually want to accomplish from the code.
 
         // Edit later to accomodate for multiple players and enemies
         yield return dialogueBox.TypeDialogue($" {enemyUnit}  is ready for battle!");
         yield return new WaitForSeconds(1f);
 
         PlayerAction();
-     }
+    }
 
 
     void PlayerAction()
@@ -70,6 +71,13 @@ public class Battlesystem : MonoBehaviour
         dialogueBox.EnableMoveSelector(true);
 
 
+    }
+
+    IEnumerator PerformPlayerMove()
+    {
+        var move = playerUnit.unit.Moves[currentMove];
+        yield return dialogueBox.TypeDialogue($"{ playerUnit.unit.Base.Name} used { move.Base.name}");
+    
     }
 
     private void Update()
@@ -143,4 +151,24 @@ public class Battlesystem : MonoBehaviour
         }
 
         dialogueBox.UpdateMoveSelection(currentMove);
-    } }
+
+        if (Input.GetKeyDown(KeyCode.Z))
+        {
+            Move selectedMove = playerUnit.unit.Moves[currentMove];
+
+            int mpCost = selectedMove.Mpcost;
+
+            if (playerUnit.unit.UseMp(mpCost))
+            {
+                Debug.Log("Remaining MP: " + playerUnit.unit.Mp);
+
+                // Move execution will go here later.
+            }
+            else
+            {
+                StartCoroutine(dialogueBox.TypeDialogue("Not enough MP!"));
+            }
+        }
+    }
+}
+

@@ -18,6 +18,7 @@ public class Unit : MonoBehaviour
         Level = uLevel;
 
         HP = MaxHp;
+        Mp = MaxMp;
 
         // Generate Moves
         Moves = new List<Move>();
@@ -53,8 +54,37 @@ public class Unit : MonoBehaviour
     {
         get { return Mathf.FloorToInt((Base.MaxHp * Level) / 100f) + 10; }
     }
+    public int MaxMp
+    {
+        get { return Mathf.FloorToInt((Base.MaxMp * Level) / 100f) + 5; }
+    }
 
-  
+    public bool HasEnoughMp(int cost)
+    {
+        return Mp >= cost;
+    }
 
-    
+    public bool UseMp(int cost)
+    {
+        if (cost < 0 || Mp < cost)
+            return false;
+
+        Mp -= cost;
+        return true;
+    }
+
+    public void RestoreMp(int amount)
+    {
+        if (amount <= 0)
+            return;
+
+        Mp = Mathf.Min(Mp + amount, MaxMp);
+    }
+
+    public bool TakeDamage(Move move, Unit attacker)
+    {
+        float a = 
+    }
+
+        
 }

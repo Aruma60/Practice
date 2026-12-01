@@ -23,9 +23,9 @@ MonoBehaviour:
   defense: 120
   magicDefense: 100
   learnableMoves:
-  - moveBase: {fileID: 0}
-    level: 0
-  - moveBase: {fileID: 0}
-    level: 0
-  - moveBase: {fileID: 0}
-    level: 0
+  - moveBase: {fileID: 11400000, guid: 28a1fcfdbd609614ba0f8b583c8673bb, type: 2}
+    level: 1
+  - moveBase: {fileID: 11400000, guid: 28a1fcfdbd609614ba0f8b583c8673bb, type: 2}
+    level: 1
+  - moveBase: {fileID: 11400000, guid: 28a1fcfdbd609614ba0f8b583c8673bb, type: 2}
+    level: 1
