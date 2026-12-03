@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MoveBase
   moveName: test 1
   description: move that does something
-  power: 1200
-  mpcost: 140
+  power: 1
+  mpcost: 2
