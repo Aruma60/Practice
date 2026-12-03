@@ -45,6 +45,15 @@ public class Unit : MonoBehaviour
         get { return Mathf.FloorToInt((Base.Magic * Level) / 100f) + 5; }
     }
 
+    public int Defense
+    {
+        get { return Mathf.FloorToInt((Base.Defense * Level) / 100f) + 5; }
+    }
+
+    public int MagicDefense
+    {
+        get { return Mathf.FloorToInt((Base.MagicDefense * Level) / 100f) + 5; }
+    }
     public int Speed
     {
         get { return Mathf.FloorToInt((Base.Speed * Level) / 100f) + 5; }
@@ -83,8 +92,25 @@ public class Unit : MonoBehaviour
 
     public bool TakeDamage(Move move, Unit attacker)
     {
-        float a = 
+        float a = (2 * attacker.Level + 10) / 250f;
+        float d = a * move.Base.Power * ((float)attacker.Attack / Defense) + 2;
+        int damage = Mathf.FloorToInt(d);
+        //dw bout modifiers
+
+        HP -= damage;
+        if (HP <= 0)
+        {
+            HP = 0;
+            return true;
+        }
+
+        return false;
     }
 
+    public Move GetRandomMove()
+    {
+        int r = Random.Range(0, Moves.Count);
+        return Moves[r];
+    }
         
 }

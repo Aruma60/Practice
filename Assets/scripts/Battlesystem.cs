@@ -73,11 +73,50 @@ public class Battlesystem : MonoBehaviour
 
     }
 
-    IEnumerator PerformPlayerMove()
+   public IEnumerator PerformPlayerMove()
     {
+        state = BattleState.BUSY;
+
         var move = playerUnit.unit.Moves[currentMove];
-        yield return dialogueBox.TypeDialogue($"{ playerUnit.unit.Base.Name} used { move.Base.name}");
-    
+        yield return dialogueBox.TypeDialogue($"{playerUnit.unit.Base.Name} used {move.Base.name}");
+
+        yield return new WaitForSeconds(1f);
+
+        bool isFainted = enemyUnit.unit.TakeDamage(move, playerUnit.unit);
+        enemyHud.UpdateHP();
+
+        if (isFainted )
+        {
+            yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} perished");
+        }
+        else
+        {
+            StartCoroutine(EnemyMove());
+        }
+
+        
+    }
+
+    IEnumerator EnemyMove()
+    {
+        state = BattleState.ENEMYTURN;
+        var move = enemyUnit.unit.GetRandomMove();
+
+        yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} used {move.Base.name}");
+
+        yield return new WaitForSeconds(1f);
+
+        bool isFainted = playerUnit.unit.TakeDamage(move, playerUnit.unit);
+        playerHud.UpdateHP();
+
+        if (isFainted)
+        {
+            yield return dialogueBox.TypeDialogue($"{playerUnit.unit.Base.Name} perished");
+        }
+        else
+        {
+            PlayerAction();
+        }
     }
 
     private void Update()
@@ -114,10 +153,12 @@ public class Battlesystem : MonoBehaviour
             if (currentAction == 0)
             {
                 //Fight
+                
             }
             else if (currentAction == 1)
             {
                 //Skills
+                PlayerMove();
             }
             else if (currentAction == 2)
             {
@@ -170,5 +211,11 @@ public class Battlesystem : MonoBehaviour
             }
         }
     }
+
+
+
+
 }
+
+
 
