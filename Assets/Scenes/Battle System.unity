@@ -2684,7 +2684,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7b48c68545de52d4b85dd2612e755ccf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  highlightedColor: {r: 0, g: 0, b: 0, a: 0}
+  highlightedColor: {r: 0, g: 0.18217993, b: 1, a: 0}
   dialogueText: {fileID: 864261603}
   actionSelector: {fileID: 1738563996}
   moveSelector: {fileID: 1936160673}

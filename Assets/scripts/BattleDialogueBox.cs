@@ -36,6 +36,7 @@ public class BattleDialogueBox : MonoBehaviour
             yield return new WaitForSeconds(1f / lettersPerSecond);
         }
 
+        yield return new WaitForSeconds(1f);
     }
 
 

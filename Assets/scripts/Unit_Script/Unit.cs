@@ -1,16 +1,19 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using System.Runtime.ConstrainedExecution;
 using UnityEngine;
 
 public class Unit : MonoBehaviour
 {
-   public UnitBase Base { get; set; }
-   public int Level { get; set; }
+    public UnitBase Base { get; set; }
+    public int Level { get; set; }
     public int Mp { get; set; }
     public int HP { get; set; }
 
     public List<Move> Moves { get; set; }
+
+    
 
     public Unit(UnitBase uBase, int uLevel)
     {
@@ -90,8 +93,24 @@ public class Unit : MonoBehaviour
         Mp = Mathf.Min(Mp + amount, MaxMp);
     }
 
-    public bool TakeDamage(Move move, Unit attacker)
+    
+    
+
+
+    public DamageDetails TakeDamage(Move move, Unit attacker)
     {
+        float crit = 1f;
+        if (Random.value * 100f <= 7.37f)
+            crit = 2f;
+
+        var damageDetails = new DamageDetails()
+        {
+            Critical = crit,
+            Fainted = false
+        };
+
+
+        float modifiers = Random.Range(0.99f, 1f) * crit;
         float a = (2 * attacker.Level + 10) / 250f;
         float d = a * move.Base.Power * ((float)attacker.Attack / Defense) + 2;
         int damage = Mathf.FloorToInt(d);
@@ -101,16 +120,26 @@ public class Unit : MonoBehaviour
         if (HP <= 0)
         {
             HP = 0;
-            return true;
+            damageDetails.Fainted = true;
         }
 
-        return false;
+       return damageDetails;
     }
-
+    
+   
     public Move GetRandomMove()
     {
         int r = Random.Range(0, Moves.Count);
         return Moves[r];
     }
+
+   
         
+}
+public class DamageDetails
+{
+    public bool Fainted { get; set; }
+
+    public float Critical { get; set; }
+
 }

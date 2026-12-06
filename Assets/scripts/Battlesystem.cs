@@ -50,7 +50,6 @@ public class Battlesystem : MonoBehaviour
 
         // Edit later to accomodate for multiple players and enemies
         yield return dialogueBox.TypeDialogue($" {enemyUnit}  is ready for battle!");
-        yield return new WaitForSeconds(1f);
 
         PlayerAction();
     }
@@ -80,12 +79,12 @@ public class Battlesystem : MonoBehaviour
         var move = playerUnit.unit.Moves[currentMove];
         yield return dialogueBox.TypeDialogue($"{playerUnit.unit.Base.Name} used {move.Base.name}");
 
-        yield return new WaitForSeconds(1f);
 
-        bool isFainted = enemyUnit.unit.TakeDamage(move, playerUnit.unit);
+        var damageDetails = enemyUnit.unit.TakeDamage(move, playerUnit.unit);
         enemyHud.UpdateHP();
+        yield return ShowDamageDetails(damageDetails);
 
-        if (isFainted )
+        if (damageDetails.Fainted)
         {
             yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} perished");
         }
@@ -104,12 +103,12 @@ public class Battlesystem : MonoBehaviour
 
         yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} used {move.Base.name}");
 
-        yield return new WaitForSeconds(1f);
 
-        bool isFainted = playerUnit.unit.TakeDamage(move, playerUnit.unit);
+        var damageDetails = playerUnit.unit.TakeDamage(move, playerUnit.unit);
         playerHud.UpdateHP();
+        yield return ShowDamageDetails(damageDetails);
 
-        if (isFainted)
+        if (damageDetails.Fainted)
         {
             yield return dialogueBox.TypeDialogue($"{playerUnit.unit.Base.Name} perished");
         }
@@ -117,6 +116,11 @@ public class Battlesystem : MonoBehaviour
         {
             PlayerAction();
         }
+    }
+    public IEnumerator ShowDamageDetails(DamageDetails damageDetails)
+    {
+        if (damageDetails.Critical > 1f)
+            yield return dialogueBox.TypeDialogue(" A critical Hit");
     }
 
     private void Update()
@@ -137,35 +141,32 @@ public class Battlesystem : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.DownArrow))
         {
             if (currentAction < 2)
-            {
                 ++currentAction;
-            }
-            else if (Input.GetKeyDown(KeyCode.UpArrow))
-            {
-                if (currentAction > 0)
-                    --currentAction;
-            }
+        }
+        else if (Input.GetKeyDown(KeyCode.UpArrow))
+        {
+            if (currentAction > 0)
+                --currentAction;
         }
 
         dialogueBox.UpdateActionSelection(currentAction);
 
         if (Input.GetKeyDown(KeyCode.Z))
+        {
             if (currentAction == 0)
             {
-                //Fight
-                
+                // Fight
             }
             else if (currentAction == 1)
             {
-                //Skills
+                // Skills
                 PlayerMove();
             }
             else if (currentAction == 2)
             {
-                //Run??
+                // Run
             }
-
-
+        }
     }
 
     void HandleMoveSelection()
@@ -195,15 +196,19 @@ public class Battlesystem : MonoBehaviour
 
         if (Input.GetKeyDown(KeyCode.Z))
         {
+            if (playerUnit.unit.Moves.Count == 0)
+                return;
+
             Move selectedMove = playerUnit.unit.Moves[currentMove];
 
-            int mpCost = selectedMove.Mpcost;
-
-            if (playerUnit.unit.UseMp(mpCost))
+            if (playerUnit.unit.UseMp(selectedMove.Mpcost))
             {
                 Debug.Log("Remaining MP: " + playerUnit.unit.Mp);
 
-                // Move execution will go here later.
+                dialogueBox.EnableMoveSelector(false);
+                dialogueBox.EnableDialogueText(true);
+
+                StartCoroutine(PerformPlayerMove());
             }
             else
             {
@@ -211,11 +216,12 @@ public class Battlesystem : MonoBehaviour
             }
         }
     }
-
-
-
-
 }
+
+
+
+
+
 
 
 
