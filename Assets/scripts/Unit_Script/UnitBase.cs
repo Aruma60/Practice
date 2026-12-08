@@ -42,4 +42,11 @@ public class UnitBase : ScriptableObject
         public MoveBase Base => moveBase;
         public int Level => level;
     }
+
+}
+
+public enum Stat
+{
+    Attack, Magic, Defense, MagicDefense, Speed, 
+
 }

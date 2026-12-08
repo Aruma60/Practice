@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.ConstrainedExecution;
 using TMPro.EditorUtilities;
+using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
 
 [System.Serializable] 
@@ -30,15 +31,13 @@ public class Unit
         Init();
     }
 
+    public Dictionary<Stat, int> Stats { get; private set; }
+    public Dictionary<Stat, int> StatBoosts { get; private set; }
 
 
     public void Init()
     {
-
-        HP = MaxHp;
-        Mp = MaxMp;
-
-        // Generate Moves
+       // Generate Moves
         Moves = new List<Move>();
 
         foreach (var move in Base.LearnableMoves)
@@ -51,41 +50,95 @@ public class Unit
             if (Moves.Count >= 4)
                 break;
         }
+
+        CalculateStats();
+        
+
+        StatBoosts = new Dictionary<Stat, int>()
+        {
+            { Stat.Attack, 0},
+            { Stat.Magic, 0},
+            { Stat.Defense, 0},
+            { Stat.MagicDefense, 0},
+            { Stat.Speed, 0},
+        };
+       
+        HP = MaxHp;
+        Mp = MaxMp;
+
+    }
+
+    void CalculateStats()
+    {
+        Stats = new Dictionary<Stat, int>();
+        Stats.Add(Stat.Attack, Mathf.FloorToInt((Base.Attack * Level) / 100f) + 5);
+        Stats.Add(Stat.Magic, Mathf.FloorToInt((Base.Magic * Level) / 100f) + 5);
+        Stats.Add(Stat.Defense, Mathf.FloorToInt((Base.Defense * Level) / 100f) + 5);
+        Stats.Add(Stat.MagicDefense, Mathf.FloorToInt((Base.MagicDefense * Level) / 100f) + 5);
+        Stats.Add(Stat.Speed, Mathf.FloorToInt((Base.Speed * Level) / 100f) + 5);
+
+        MaxHp = Mathf.FloorToInt((Base.MaxHp * Level) / 100f) + 10;
+        MaxMp = Mathf.FloorToInt((Base.MaxMp * Level) / 100f) + 5;
+    }
+
+    int GetStat (Stat stat)
+    {
+        int statVal = Stats[stat];
+
+        int boost = StatBoosts [stat];
+        var boostValues = new float[] { 1f, 1.25f, 2f, 3f, 5f };
+
+        if (boost >= 0)
+            statVal = Mathf.FloorToInt(statVal * boostValues[boost]);
+        else
+            statVal = Mathf.FloorToInt(statVal * boostValues[-boost]);
+
+        return statVal;
+
+    }
+
+    public void ApplyBoosts(List<StatBoost> statBoosts)
+    {
+        foreach (var statBoost in statBoosts)
+        {
+            var stat = statBoost.stat;
+            var boost = statBoost.boost;
+
+            StatBoosts[stat] = Mathf.Clamp(StatBoosts[stat] + boost, -5, 5);
+
+            Debug.Log($"Stat has been boosted to {StatBoosts[stat]}");
+        }
     }
 
     public int Attack
     {
-        get { return Mathf.FloorToInt((Base.Attack * Level) / 100f) + 5; }
+        get { return GetStat(Stat.Attack); }
     }
 
     public int Magic
     {
-        get { return Mathf.FloorToInt((Base.Magic * Level) / 100f) + 5; }
+        get { return GetStat(Stat.Magic); }
     }
 
     public int Defense
     {
-        get { return Mathf.FloorToInt((Base.Defense * Level) / 100f) + 5; }
+        get { return GetStat(Stat.Defense); }
     }
 
     public int MagicDefense
     {
-        get { return Mathf.FloorToInt((Base.MagicDefense * Level) / 100f) + 5; }
+        get { return GetStat(Stat.MagicDefense);  }
     }
     public int Speed
     {
-        get { return Mathf.FloorToInt((Base.Speed * Level) / 100f) + 5; }
+        get { return GetStat(Stat.Speed); }
     }
 
-    public int MaxHp
-    {
-        get { return Mathf.FloorToInt((Base.MaxHp * Level) / 100f) + 10; }
-    }
-    public int MaxMp
-    {
-        get { return Mathf.FloorToInt((Base.MaxMp * Level) / 100f) + 5; }
-    }
-
+    public int MaxHp { get; private set; }
+    
+    
+    public int MaxMp { get; private set;  }
+    
     public bool HasEnoughMp(int cost)
     {
         return Mp >= cost;

@@ -1,28 +1,25 @@
+
 using System;
-using JetBrains.Annotations;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.UI;
 
-// Edit this for 3 player
-
-public enum BattleState { START, PLAYERTURN, PLAYERMOVE, ENEMYTURN, WON, LOSS, BUSY }
-
+public enum BattleState
+{
+    START,
+    ACTIONSELECTION,
+    MOVESELECTION,
+    PERFORMMOVE,
+    BATTLEOVER
+}
 
 public class Battlesystem : MonoBehaviour
-
 {
     [SerializeField] BattleUnit playerUnit;
     [SerializeField] BattleUnit enemyUnit;
-    [SerializeField] BattleHUD playerHud;
-    [SerializeField] BattleHUD enemyHud;
     [SerializeField] BattleDialogueBox dialogueBox;
 
     public event Action<bool> OnBattleOver;
-
 
     Squad playerParty;
     Unit wildUnit;
@@ -31,7 +28,6 @@ public class Battlesystem : MonoBehaviour
     int currentAction;
     int currentMove;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     public void StartBattle(Squad playerParty, Unit wildUnit)
     {
         this.playerParty = playerParty;
@@ -39,8 +35,6 @@ public class Battlesystem : MonoBehaviour
 
         StartCoroutine(SetupBattle());
     }
-
-
 
     public IEnumerator SetupBattle()
     {
@@ -50,11 +44,26 @@ public class Battlesystem : MonoBehaviour
             yield break;
         }
 
-        playerUnit.Setup(playerParty.GetHealthyUnit());
+        if (playerUnit == null || enemyUnit == null || dialogueBox == null)
+        {
+            Debug.LogError("A BattleUnit or BattleDialogueBox reference is missing!");
+            yield break;
+        }
+
+        Unit firstPlayerUnit = playerParty.GetHealthyUnit();
+
+        if (firstPlayerUnit == null)
+        {
+            Debug.LogError("The player party has no healthy units!");
+            BattleOver(false);
+            yield break;
+        }
+
+        playerUnit.Setup(firstPlayerUnit);
         enemyUnit.Setup(wildUnit);
 
-        playerHud.SetData(playerUnit.unit);
-        enemyHud.SetData(enemyUnit.unit);
+        if (playerUnit.unit == null || enemyUnit.unit == null)
+            yield break;
 
         dialogueBox.SetMoveNames(playerUnit.unit.Moves);
 
@@ -62,116 +71,144 @@ public class Battlesystem : MonoBehaviour
             $"{enemyUnit.unit.Base.Name} is ready for battle!"
         );
 
-        PlayerAction();
+        ActionSelection();
     }
 
-
-    void PlayerAction()
+    void ActionSelection()
     {
-        state = BattleState.PLAYERTURN;
+        state = BattleState.ACTIONSELECTION;
         StartCoroutine(dialogueBox.TypeDialogue("What will you do?"));
         dialogueBox.EnableActionSelector(true);
     }
 
-    public void PlayerMove()
+    public void MoveSelection()
     {
-        state = BattleState.PLAYERMOVE;
+        state = BattleState.MOVESELECTION;
+
         dialogueBox.EnableActionSelector(false);
         dialogueBox.EnableDialogueText(false);
         dialogueBox.EnableMoveSelector(true);
-
-
     }
 
-   public IEnumerator PerformPlayerMove()
+    IEnumerator PlayMove()
     {
-        state = BattleState.BUSY;
+        Move move = playerUnit.unit.Moves[currentMove];
 
-        var move = playerUnit.unit.Moves[currentMove];
-        yield return dialogueBox.TypeDialogue($"{playerUnit.unit.Base.Name} used {move.Base.name}");
+        yield return RunMove(playerUnit, enemyUnit, move);
 
-
-        var damageDetails = enemyUnit.unit.TakeDamage(move, playerUnit.unit);
-        enemyHud.UpdateHP();
-        yield return ShowDamageDetails(damageDetails);
-
-        if (damageDetails.Fainted)
-        {
-            yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} perished");
-
-            yield return new WaitForSeconds(2f);
-            OnBattleOver?.Invoke(true); 
-           
-        }
-        else
-        {
-            StartCoroutine(EnemyMove());
-        }
-
-        
+        if (state == BattleState.PERFORMMOVE)
+            yield return EnemyMove();
     }
 
     IEnumerator EnemyMove()
     {
-        state = BattleState.ENEMYTURN;
-        var move = enemyUnit.unit.GetRandomMove();
+        state = BattleState.PERFORMMOVE;
 
-        yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} used {move.Base.name}");
+        Move move = enemyUnit.unit.GetRandomMove();
 
+        yield return RunMove(enemyUnit, playerUnit, move);
 
-        var damageDetails = playerUnit.unit.TakeDamage(move, enemyUnit.unit);
-        playerHud.UpdateHP();
-        yield return ShowDamageDetails(damageDetails);
+        if (state == BattleState.PERFORMMOVE)
+            ActionSelection();
+    }
 
-        if (damageDetails.Fainted)
+    public IEnumerator RunMove(
+        BattleUnit sourceUnit,
+        BattleUnit targetUnit,
+        Move move)
+    {
+        state = BattleState.PERFORMMOVE;
+
+        yield return dialogueBox.TypeDialogue(
+            $"{sourceUnit.unit.Base.Name} used {move.Base.name}"
+        );
+
+        if (move.Base.Category == MoveCategory.Status)
         {
-            yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} perished");
-            
-            yield return new WaitForSeconds(2f);
-           
-
-            var nextUnit = playerParty.GetHealthyUnit();
-            if (nextUnit != null) 
+            var effects = move.Base.Effects;
+            if (effects.Boosts !=null)
             {
-
-                playerUnit.Setup(nextUnit);
-                playerHud.SetData(nextUnit);
-
-                dialogueBox.SetMoveNames(nextUnit.Moves);
-
-                yield return dialogueBox.TypeDialogue(
-                    $"Its your turn {nextUnit.Base.Name}!!"
-                );
-
-                PlayerAction();
-            }
-            else
-            {
-                OnBattleOver?.Invoke(false);
+                if (move.Base.Target == MoveTarget.Self)
+                    sourceUnit.unit.ApplyBoosts(effects.Boosts);
+                else
+                    targetUnit.unit.ApplyBoosts(effects.Boosts);
             }
         }
         else
         {
-            PlayerAction();
+            var damageDetails = targetUnit.unit.TakeDamage(
+                        move,
+                        sourceUnit.unit
+                    );
+
+            targetUnit.Hud.UpdateHP();
+            yield return ShowDamageDetails(damageDetails);
+        }
+
+        
+
+        if (targetUnit.unit.HP <= 0)
+        {
+            yield return dialogueBox.TypeDialogue(
+                $"{targetUnit.unit.Base.Name} perished"
+            );
+
+            yield return new WaitForSeconds(2f);
+
+            yield return CheckForBattleOver(targetUnit);
         }
     }
+
+    IEnumerator CheckForBattleOver(BattleUnit faintedUnit)
+    {
+        if (!faintedUnit.IsPlayerUnit)
+        {
+            BattleOver(true);
+            yield break;
+        }
+
+        Unit nextUnit = playerParty.GetHealthyUnit();
+
+        if (nextUnit != null)
+        {
+            playerUnit.Setup(nextUnit);
+
+            dialogueBox.SetMoveNames(nextUnit.Moves);
+
+            yield return dialogueBox.TypeDialogue(
+                $"It's your turn, {nextUnit.Base.Name}!"
+            );
+
+            ActionSelection();
+        }
+        else
+        {
+            BattleOver(false);
+        }
+    }
+
+    void BattleOver(bool won)
+    {
+        state = BattleState.BATTLEOVER;
+        OnBattleOver?.Invoke(won);
+    }
+
     public IEnumerator ShowDamageDetails(DamageDetails damageDetails)
     {
         if (damageDetails.Critical > 1f)
-            yield return dialogueBox.TypeDialogue(" A critical Hit");
+            yield return dialogueBox.TypeDialogue("A critical hit!");
     }
 
-    private void Update()
+    void Update()
     {
-        if (state == BattleState.PLAYERTURN)
+        if (state == BattleState.ACTIONSELECTION)
         {
             HandleActionSelection();
         }
-        else if (state == BattleState.PLAYERMOVE)
+        else if (state == BattleState.MOVESELECTION)
         {
             HandleMoveSelection();
         }
-
     }
 
     void HandleActionSelection()
@@ -179,12 +216,12 @@ public class Battlesystem : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.DownArrow))
         {
             if (currentAction < 2)
-                ++currentAction;
+                currentAction++;
         }
         else if (Input.GetKeyDown(KeyCode.UpArrow))
         {
             if (currentAction > 0)
-                --currentAction;
+                currentAction--;
         }
 
         dialogueBox.UpdateActionSelection(currentAction);
@@ -197,8 +234,7 @@ public class Battlesystem : MonoBehaviour
             }
             else if (currentAction == 1)
             {
-                // Skills
-                PlayerMove();
+                MoveSelection();
             }
             else if (currentAction == 2)
             {
@@ -212,12 +248,12 @@ public class Battlesystem : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.RightArrow))
         {
             if (currentMove < playerUnit.unit.Moves.Count - 1)
-                ++currentMove;
+                currentMove++;
         }
         else if (Input.GetKeyDown(KeyCode.LeftArrow))
         {
             if (currentMove > 0)
-                --currentMove;
+                currentMove--;
         }
         else if (Input.GetKeyDown(KeyCode.DownArrow))
         {
@@ -246,20 +282,14 @@ public class Battlesystem : MonoBehaviour
                 dialogueBox.EnableMoveSelector(false);
                 dialogueBox.EnableDialogueText(true);
 
-                StartCoroutine(PerformPlayerMove());
+                StartCoroutine(PlayMove());
             }
             else
             {
-                StartCoroutine(dialogueBox.TypeDialogue("Not enough MP!"));
+                StartCoroutine(
+                    dialogueBox.TypeDialogue("Not enough MP!")
+                );
             }
         }
     }
 }
-
-
-
-
-
-
-
-
