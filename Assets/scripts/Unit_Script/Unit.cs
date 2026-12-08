@@ -2,23 +2,38 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Runtime.ConstrainedExecution;
+using TMPro.EditorUtilities;
 using UnityEngine;
 
-public class Unit : MonoBehaviour
+[System.Serializable] 
+
+public class Unit
 {
-    public UnitBase Base { get; set; }
-    public int Level { get; set; }
+    [SerializeField] UnitBase _base;
+    [SerializeField] int level;
+
+    public UnitBase Base {
+        get { return _base; }
+    }
+    public int Level {
+        get { return level; }
+            
+      }
     public int Mp { get; set; }
     public int HP { get; set; }
 
     public List<Move> Moves { get; set; }
-
-    
-
-    public Unit(UnitBase uBase, int uLevel)
+    public Unit(UnitBase unitBase, int level)
     {
-        Base = uBase;
-        Level = uLevel;
+        _base = unitBase;
+        this.level = level;
+        Init();
+    }
+
+
+
+    public void Init()
+    {
 
         HP = MaxHp;
         Mp = MaxMp;

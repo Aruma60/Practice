@@ -29,10 +29,11 @@ public class BattleDialogueBox : MonoBehaviour
 
     public IEnumerator TypeDialogue(string dialogue)
     {
-        
+        dialogueText.text = "";
+
         foreach (var letter in dialogue.ToCharArray())
         {
-            dialogueText.text +=letter;
+            dialogueText.text += letter;
             yield return new WaitForSeconds(1f / lettersPerSecond);
         }
 
@@ -67,7 +68,7 @@ public class BattleDialogueBox : MonoBehaviour
 
             }
             else
-                actionTexts[i].color = Color.black;
+                actionTexts[i].color = Color.white;
             //change to whatever color looks best for the menu.
 
         } }
@@ -79,7 +80,7 @@ public class BattleDialogueBox : MonoBehaviour
             if (i == selectedMove)
                 moveTexts[i].color = highlightedColor;
             else
-                moveTexts[i].color = Color.black;
+                moveTexts[i].color = Color.white;
             }
 
 

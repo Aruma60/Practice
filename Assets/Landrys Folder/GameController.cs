@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -8,6 +7,11 @@ public class GameController : MonoBehaviour
 
     [SerializeField] string overworldScene = "Dungeon1";
     [SerializeField] string battleScene = "Battle System";
+
+    public Squad CurrentPlayerParty { get; private set; }
+    public Unit CurrentWildUnit { get; private set; }
+
+    private bool isInBattle = false;
 
     private void Awake()
     {
@@ -21,13 +25,27 @@ public class GameController : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public void StartBattle()
+    public void StartBattle(Squad playerParty, Unit wildUnit)
     {
+        if (isInBattle || playerParty == null || wildUnit == null)
+            return;
+
+        isInBattle = true;
+        CurrentPlayerParty = playerParty;
+        CurrentWildUnit = wildUnit;
+
         SceneManager.LoadScene(battleScene);
     }
 
     public void EndBattle()
     {
+        if (!isInBattle)
+            return;
+
+        isInBattle = false;
+        CurrentPlayerParty = null;
+        CurrentWildUnit = null;
+
         SceneManager.LoadScene(overworldScene);
     }
 }

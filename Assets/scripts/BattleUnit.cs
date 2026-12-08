@@ -1,35 +1,40 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-public class BattleUnit : MonoBehaviour 
+public class BattleUnit : MonoBehaviour
 {
-    [SerializeField] UnitBase _base;
-    [SerializeField] int level;
-    [SerializeField] bool isPlayerUnit;
+    public Unit unit { get; private set; }
 
-    public Unit unit { get; set; }
-
-
-    public void Setup()
+    public void Setup(Unit existingUnit)
     {
-        if (_base == null)
+        if (existingUnit == null)
         {
-            Debug.LogError("UnitBase is missing on " + gameObject.name);
+            Debug.LogError("Setup received a NULL Unit!", this);
             return;
         }
 
-        unit = new Unit(_base, level);
+        unit = existingUnit;
 
-        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
-
-        if (spriteRenderer == null)
+        if (unit.Base == null)
         {
-            Debug.LogError("SpriteRenderer is missing on " + gameObject.name);
+            Debug.LogError("The Unit has no UnitBase assigned!", this);
             return;
         }
 
-        spriteRenderer.sprite = unit.Base.BattleSprite;
+        if (unit.Base.BattleSprite == null)
+        {
+            Debug.LogError("The UnitBase has no BattleSprite assigned!", this);
+            return;
+        }
+
+        Image unitImage = GetComponent<Image>();
+
+        if (unitImage == null)
+        {
+            Debug.LogError("This BattleUnit GameObject has no Image component!", this);
+            return;
+        }
+
+        unitImage.sprite = unit.Base.BattleSprite;
     }
-
-
 }

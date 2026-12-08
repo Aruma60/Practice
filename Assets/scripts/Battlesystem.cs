@@ -1,3 +1,4 @@
+using System;
 using JetBrains.Annotations;
 using System.Collections;
 using System.Collections.Generic;
@@ -20,36 +21,46 @@ public class Battlesystem : MonoBehaviour
     [SerializeField] BattleHUD enemyHud;
     [SerializeField] BattleDialogueBox dialogueBox;
 
+    public event Action<bool> OnBattleOver;
 
 
+    Squad playerParty;
+    Unit wildUnit;
 
     public BattleState state;
     int currentAction;
     int currentMove;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
-    private void Start()
+    public void StartBattle(Squad playerParty, Unit wildUnit)
     {
-
+        this.playerParty = playerParty;
+        this.wildUnit = wildUnit;
 
         StartCoroutine(SetupBattle());
-
     }
+
+
 
     public IEnumerator SetupBattle()
     {
-        playerUnit.Setup();
-        enemyUnit.Setup();
+        if (playerParty == null || wildUnit == null)
+        {
+            Debug.LogError("Player party or wild enemy is missing!");
+            yield break;
+        }
+
+        playerUnit.Setup(playerParty.GetHealthyUnit());
+        enemyUnit.Setup(wildUnit);
+
         playerHud.SetData(playerUnit.unit);
         enemyHud.SetData(enemyUnit.unit);
 
-        dialogueBox.SetMoveNames(enemyUnit.unit.Moves);
+        dialogueBox.SetMoveNames(playerUnit.unit.Moves);
 
-
-        // Edit later to accomodate for what I actually want to accomplish from the code.
-
-        // Edit later to accomodate for multiple players and enemies
-        yield return dialogueBox.TypeDialogue($" {enemyUnit}  is ready for battle!");
+        yield return dialogueBox.TypeDialogue(
+            $"{enemyUnit.unit.Base.Name} is ready for battle!"
+        );
 
         PlayerAction();
     }
@@ -87,6 +98,10 @@ public class Battlesystem : MonoBehaviour
         if (damageDetails.Fainted)
         {
             yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} perished");
+
+            yield return new WaitForSeconds(2f);
+            OnBattleOver?.Invoke(true); 
+           
         }
         else
         {
@@ -104,13 +119,36 @@ public class Battlesystem : MonoBehaviour
         yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} used {move.Base.name}");
 
 
-        var damageDetails = playerUnit.unit.TakeDamage(move, playerUnit.unit);
+        var damageDetails = playerUnit.unit.TakeDamage(move, enemyUnit.unit);
         playerHud.UpdateHP();
         yield return ShowDamageDetails(damageDetails);
 
         if (damageDetails.Fainted)
         {
-            yield return dialogueBox.TypeDialogue($"{playerUnit.unit.Base.Name} perished");
+            yield return dialogueBox.TypeDialogue($"{enemyUnit.unit.Base.Name} perished");
+            
+            yield return new WaitForSeconds(2f);
+           
+
+            var nextUnit = playerParty.GetHealthyUnit();
+            if (nextUnit != null) 
+            {
+
+                playerUnit.Setup(nextUnit);
+                playerHud.SetData(nextUnit);
+
+                dialogueBox.SetMoveNames(nextUnit.Moves);
+
+                yield return dialogueBox.TypeDialogue(
+                    $"Its your turn {nextUnit.Base.Name}!!"
+                );
+
+                PlayerAction();
+            }
+            else
+            {
+                OnBattleOver?.Invoke(false);
+            }
         }
         else
         {
