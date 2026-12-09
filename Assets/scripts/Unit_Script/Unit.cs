@@ -125,6 +125,20 @@ public class Unit
 
         }
     }
+    public bool CheckForLevelUp()
+    {
+        if (XP >= Base.GetXPForLevel(Level + 1))
+        {
+            level++;
+            CalculateStats();
+            HP = MaxHp;
+            Mp = MaxMp;
+            return true;
+        }
+
+        return false;
+
+    }
 
     public int Attack
     {

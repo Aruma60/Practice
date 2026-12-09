@@ -181,6 +181,19 @@ public class Battlesystem : MonoBehaviour
                 $"{playerUnit.unit.Base.Name} gained {xpGain} XP!"
             );
 
+            playerUnit.Hud.UpdateXP();
+
+            while (playerUnit.unit.CheckForLevelUp())
+            {
+                playerUnit.Hud.SetLevel();
+
+                playerUnit.Hud.UpdateXP();
+
+                yield return dialogueBox.TypeDialogue(
+                    $"{playerUnit.unit.Base.Name} grew to level {playerUnit.unit.Level}!"
+                );
+            }
+
             BattleOver(true);
             yield break;
         }
@@ -208,7 +221,16 @@ public class Battlesystem : MonoBehaviour
     void BattleOver(bool won)
     {
         state = BattleState.BATTLEOVER;
+
+        if (won)
+        {
+            EnemyEncounter.defeatedEnemies.Add(
+                GameController.Instance.CurrentEnemyID
+            );
+        }
+
         playerParty.Units.ForEach(u => u.OnBattleOver());
+
         OnBattleOver?.Invoke(won);
     }
     public IEnumerator ShowDamageDetails(DamageDetails damageDetails)

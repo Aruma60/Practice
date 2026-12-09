@@ -4,12 +4,22 @@ public class EnemyEncounter : MonoBehaviour
 {
     [SerializeField] UnitBase unitBase;
     [SerializeField] int level;
+    [SerializeField] string enemyID;
+
+    public static System.Collections.Generic.HashSet<string> defeatedEnemies =
+        new System.Collections.Generic.HashSet<string>();
 
     private bool battleStarted = false;
     private Unit wildUnit;
 
     private void Awake()
     {
+        if (defeatedEnemies.Contains(enemyID))
+        {
+            Destroy(gameObject);
+            return;
+        }
+
         wildUnit = new Unit(unitBase, level);
     }
 
@@ -22,21 +32,19 @@ public class EnemyEncounter : MonoBehaviour
         {
             Squad playerParty = Squad.Instance;
 
-            if (playerParty == null)
+            if (playerParty == null || GameController.Instance == null)
             {
-                Debug.LogError("Player party not found!");
-                return;
-            }
-
-            if (GameController.Instance == null)
-            {
-                Debug.LogError("GameController not found!");
+                Debug.LogError("Player party or GameController not found!");
                 return;
             }
 
             battleStarted = true;
 
-            GameController.Instance.StartBattle(playerParty, wildUnit);
+            GameController.Instance.StartBattle(
+                playerParty,
+                wildUnit,
+                enemyID
+            );
         }
     }
 }

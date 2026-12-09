@@ -1,36 +1,37 @@
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.UI;
 using TMPro;
 
 public class BattleHUD : MonoBehaviour
 {
-
     [SerializeField] TextMeshProUGUI nameText;
     [SerializeField] TextMeshProUGUI levelText;
     [SerializeField] HPBar hpBar;
     [SerializeField] MPBar mpBar;
     [SerializeField] XPBar xpBar;
 
-    //DW about mpbar script yet
     Unit _unit;
+
     public void SetData(Unit unit)
     {
         _unit = unit;
 
         nameText.text = unit.Base.Name;
-        levelText.text = "Lvl" + unit.Level;
+        SetLevel();
+
         hpBar.SetHP((float)unit.HP / unit.MaxHp);
         mpBar.SetMP((float)unit.Mp / unit.MaxMp);
-       
+
+        UpdateXP();
     }
 
     public void UpdateHP()
-    { 
-        hpBar.SetHP((float)_unit.HP/ _unit.MaxHp);
-        
+    {
+        hpBar.SetHP((float)_unit.HP / _unit.MaxHp);
     }
+
     public void UpdateMP()
     {
         mpBar.SetMP((float)_unit.Mp / _unit.MaxMp);
@@ -46,4 +47,9 @@ public class BattleHUD : MonoBehaviour
 
         xpBar.SetXP(normalizedXP);
     }
-}   
+
+    public void SetLevel()
+    {
+        levelText.text = "Lvl " + _unit.Level;
+    }
+}

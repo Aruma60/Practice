@@ -10,6 +10,7 @@ public class GameController : MonoBehaviour
 
     public Squad CurrentPlayerParty { get; private set; }
     public Unit CurrentWildUnit { get; private set; }
+    public string CurrentEnemyID { get; private set; }
 
     private bool isInBattle = false;
 
@@ -25,7 +26,7 @@ public class GameController : MonoBehaviour
         DontDestroyOnLoad(gameObject);
     }
 
-    public void StartBattle(Squad playerParty, Unit wildUnit)
+    public void StartBattle(Squad playerParty, Unit wildUnit, string enemyID)
     {
         if (isInBattle || playerParty == null || wildUnit == null)
             return;
@@ -33,6 +34,7 @@ public class GameController : MonoBehaviour
         isInBattle = true;
         CurrentPlayerParty = playerParty;
         CurrentWildUnit = wildUnit;
+        CurrentEnemyID = enemyID;
 
         SceneManager.LoadScene(battleScene);
     }
@@ -45,6 +47,7 @@ public class GameController : MonoBehaviour
         isInBattle = false;
         CurrentPlayerParty = null;
         CurrentWildUnit = null;
+        CurrentEnemyID = null;
 
         SceneManager.LoadScene(overworldScene);
     }
