@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91f335e39b2430b4ea1119fe42c9d8cb, type: 3}
+  m_Name: BigBoss
+  m_EditorClassIdentifier: Assembly-CSharp::UnitBase
+  name: 
+  description: 
+  battleSprite: {fileID: 0}
+  maxHp: 500
+  attack: 40
+  magic: 40
+  maxMp: 10000
+  speed: 100
+  defense: 90
+  magicDefense: 90
+  expYield: 10000
+  learnableMoves:
+  - moveBase: {fileID: 11400000, guid: 2907b60cc3cd89d4c9727201400f40df, type: 2}
+    level: 0
+  - moveBase: {fileID: 11400000, guid: bcadd2c87305c82449edf2f17a64dd77, type: 2}
+    level: 0
+  - moveBase: {fileID: 11400000, guid: 23e09a875fc11f44dbab96dbe4de392d, type: 2}
+    level: 0
+  - moveBase: {fileID: 11400000, guid: e54a90c9bbb359849a11c0ea31d55c1e, type: 2}
+    level: 0
+  growthRate: 0

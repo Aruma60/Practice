@@ -20,8 +20,8 @@ MonoBehaviour:
   magic: 30
   maxMp: 300
   speed: 80
-  defense: 30
-  magicDefense: 30
+  defense: 60
+  magicDefense: 60
   expYield: 120
   learnableMoves:
   - moveBase: {fileID: 11400000, guid: 36adef7f6ff9de148ad69d5ef6996f93, type: 2}

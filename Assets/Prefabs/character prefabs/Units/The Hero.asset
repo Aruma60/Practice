@@ -31,5 +31,5 @@ MonoBehaviour:
   - moveBase: {fileID: 11400000, guid: 36adef7f6ff9de148ad69d5ef6996f93, type: 2}
     level: 14
   - moveBase: {fileID: 11400000, guid: dfb0e59671f1ad3468439aff8dd40a80, type: 2}
-    level: 20
+    level: 16
   growthRate: 1
