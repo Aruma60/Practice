@@ -1,10 +1,12 @@
 
 using System.Collections;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.ConstrainedExecution;
 using TMPro.EditorUtilities;
 using Unity.VisualScripting.Antlr3.Runtime.Misc;
 using UnityEngine;
+using static UnitBase;
 
 [System.Serializable] 
 
@@ -48,9 +50,12 @@ public class Unit
                 Moves.Add(new Move(move.Base, move.Base.Mpcost));
             }
 
-            if (Moves.Count >= 4)
-                break;
+            if (Moves.Count >= UnitBase.MaxNumberOfMoves)
+        break;
         }
+
+
+
 
         CalculateStats();
 
@@ -59,7 +64,23 @@ public class Unit
 
         HP = MaxHp;
         Mp = MaxMp;
+
         ResetStatBoost();
+    }
+
+    public LearnableMove GetLearnableMoveAtCurrentLevel()
+    {
+        return Base.LearnableMoves
+            .Where(x => x.Level == Level)
+            .FirstOrDefault();
+    }
+
+    public void LearnMove(LearnableMove moveToLearn)
+    {
+        if (Moves.Count >= UnitBase.MaxNumberOfMoves)
+            return;
+
+        Moves.Add(new Move(moveToLearn.Base, moveToLearn.Base.Mpcost));
     }
 
     void ResetStatBoost()
@@ -223,6 +244,8 @@ public class Unit
 
        return damageDetails;
     }
+
+   
     public DamageDetails TakeBasicAttack(Unit attacker)
     {
         float crit = 1f;

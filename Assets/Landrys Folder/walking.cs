@@ -17,7 +17,11 @@ public class TopDownPlayerController : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        // get horizontal and vertical input
-        transform.Translate(playerMove.action.ReadValue<Vector2>() * moveSpeed * Time.deltaTime);
+        if (GameController.Instance.State != GameState.FREE_ROAM)
+            return;
+
+        transform.Translate(
+            playerMove.action.ReadValue<Vector2>() * moveSpeed * Time.deltaTime
+        );
     }
 }

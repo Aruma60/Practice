@@ -18,7 +18,7 @@ public class Battlesystem : MonoBehaviour
     [SerializeField] BattleUnit playerUnit;
     [SerializeField] BattleUnit enemyUnit;
     [SerializeField] BattleDialogueBox dialogueBox;
-
+    [SerializeField] PartyScreen partyScreen;
     public event Action<bool> OnBattleOver;
 
     Squad playerParty;
@@ -61,6 +61,8 @@ public class Battlesystem : MonoBehaviour
 
         playerUnit.Setup(firstPlayerUnit);
         enemyUnit.Setup(wildUnit);
+
+        partyScreen.Init();
 
         if (playerUnit.unit == null || enemyUnit.unit == null)
             yield break;
@@ -192,6 +194,29 @@ public class Battlesystem : MonoBehaviour
                 yield return dialogueBox.TypeDialogue(
                     $"{playerUnit.unit.Base.Name} grew to level {playerUnit.unit.Level}!"
                 );
+
+                // Check if the unit can learn a new move
+                var newMove = playerUnit.unit.GetLearnableMoveAtCurrentLevel();
+
+                if (newMove != null)
+                {
+                    if (playerUnit.unit.Moves.Count < UnitBase.MaxNumberOfMoves)
+                    {
+                        playerUnit.unit.LearnMove(newMove);
+
+                        yield return dialogueBox.TypeDialogue(
+                            $"{playerUnit.unit.Base.Name} learned {newMove.Base.name}!"
+                        );
+
+                        dialogueBox.SetMoveNames(playerUnit.unit.Moves);
+                    }
+                    else
+                    {
+                        yield return dialogueBox.TypeDialogue(
+                            $"{playerUnit.unit.Base.Name} wants to learn {newMove.Base.name}, but already knows four moves!"
+                        );
+                    }
+                }
             }
 
             BattleOver(true);
@@ -299,11 +324,20 @@ public class Battlesystem : MonoBehaviour
             }
             else if (currentAction == 2)
             {
-                // Run
+               
+                OpenPartyScreen();
             }
         }
     }
 
+    void OpenPartyScreen()
+    {
+        dialogueBox.EnableActionSelector(false);
+        dialogueBox.EnableDialogueText(false);
+
+        partyScreen.SetPartyData(playerParty.Units);
+        partyScreen.gameObject.SetActive(true);
+    }
 
     IEnumerator PlayBasicAttack()
     {

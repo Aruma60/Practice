@@ -20,7 +20,7 @@ public class UnitBase : ScriptableObject
     [SerializeField] int expYield;
 
     [SerializeField] List<LearnableMove> learnableMoves;
-
+    public const int MaxNumberOfMoves = 4;
     public string Name => name;
     public string Description => description;
     public Sprite BattleSprite => battleSprite;
