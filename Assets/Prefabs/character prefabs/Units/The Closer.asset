@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitBase
   name: The Closer
   description: They finish the fight our team started
-  battleSprite: {fileID: 6740048815539328588, guid: 56134830378d18b459c80d4611d88498, type: 3}
+  battleSprite: {fileID: -2739807658926110822, guid: 1f75960ee6d22fa41817aad1d921274f, type: 3}
   maxHp: 90
   attack: 80
   magic: 20

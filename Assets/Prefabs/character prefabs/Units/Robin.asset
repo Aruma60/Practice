@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitBase
   name: Robin
   description: The sidekick
-  battleSprite: {fileID: -7522720915820998843, guid: f1ed1d1036967ac48ae1535f09a58440, type: 3}
+  battleSprite: {fileID: -2739807658926110822, guid: 1f75960ee6d22fa41817aad1d921274f, type: 3}
   maxHp: 120
   attack: 50
   magic: 30

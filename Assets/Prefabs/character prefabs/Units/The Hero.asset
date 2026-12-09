@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitBase
   name: The Hero
   description: Our Hero
-  battleSprite: {fileID: -7522720915820998843, guid: f1ed1d1036967ac48ae1535f09a58440, type: 3}
+  battleSprite: {fileID: -6782880805482417538, guid: 176590ed72c29a945bfadccf8539bf3d, type: 3}
   maxHp: 100
   attack: 60
   magic: 40
