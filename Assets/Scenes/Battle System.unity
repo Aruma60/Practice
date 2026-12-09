@@ -2830,8 +2830,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Battlesystem
   playerUnit: {fileID: 1689589393}
   enemyUnit: {fileID: 922757895}
-  playerHud: {fileID: 1050940374}
-  enemyHud: {fileID: 191549885}
   dialogueBox: {fileID: 648407684}
   state: 0
 --- !u!1 &1327645482
@@ -4332,6 +4330,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: test unit 1
       objectReference: {fileID: 0}
+    - target: {fileID: 5556012109109399963, guid: 863a3d23f9a23664ebad6641bc1cab77, type: 3}
+      propertyPath: hud
+      value: 
+      objectReference: {fileID: 1050940374}
     - target: {fileID: 5968116168947258158, guid: 863a3d23f9a23664ebad6641bc1cab77, type: 3}
       propertyPath: m_Sprite
       value: 
@@ -4349,6 +4351,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1723952602}
     m_Modifications:
+    - target: {fileID: 984706509735406821, guid: 5cc540de14212b148ad70bf9b0f958f3, type: 3}
+      propertyPath: hud
+      value: 
+      objectReference: {fileID: 191549885}
     - target: {fileID: 4163515833392609789, guid: 5cc540de14212b148ad70bf9b0f958f3, type: 3}
       propertyPath: m_Name
       value: test unit 2

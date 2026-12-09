@@ -1,6 +1,5 @@
 
 using UnityEngine;
-using UnityEngine.UI;
 
 public class BattleUnit : MonoBehaviour
 {
@@ -34,20 +33,20 @@ public class BattleUnit : MonoBehaviour
 
         if (hud == null)
         {
-            Debug.LogError("BattleHUD is not assigned on this BattleUnit!", this);
+            Debug.LogError("BattleHUD is not assigned!", this);
             return;
         }
 
-        Image unitImage = GetComponent<Image>();
+        SpriteRenderer spriteRenderer = GetComponent<SpriteRenderer>();
 
-        if (unitImage == null)
+        if (spriteRenderer == null)
         {
-            Debug.LogError("BattleUnit GameObject has no Image component!", this);
+            Debug.LogError("BattleUnit has no SpriteRenderer!", this);
             return;
         }
 
         unit = existingUnit;
-        unitImage.sprite = unit.Base.BattleSprite;
+        spriteRenderer.sprite = unit.Base.BattleSprite;
 
         hud.SetData(unit);
     }

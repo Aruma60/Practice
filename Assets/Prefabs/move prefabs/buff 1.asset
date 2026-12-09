@@ -13,10 +13,12 @@ MonoBehaviour:
   m_Name: buff 1
   m_EditorClassIdentifier: Assembly-CSharp::MoveBase
   moveName: 
-  description: 
+  description: Buffs attack
   power: 0
-  mpcost: 0
-  category: 0
+  mpcost: 12
+  category: 2
   effects:
-    boosts: []
-  target: 0
+    boosts:
+    - stat: 0
+      boost: 1
+  target: 2

@@ -16,7 +16,11 @@ MonoBehaviour:
   description: 
   power: 0
   mpcost: 0
-  category: 0
+  category: 2
   effects:
-    boosts: []
+    boosts:
+    - stat: 2
+      boost: -1
+    - stat: 3
+      boost: -1
   target: 0
