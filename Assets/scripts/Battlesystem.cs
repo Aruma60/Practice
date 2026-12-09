@@ -125,14 +125,7 @@ public class Battlesystem : MonoBehaviour
 
         if (move.Base.Category == MoveCategory.Status)
         {
-            var effects = move.Base.Effects;
-            if (effects.Boosts !=null)
-            {
-                if (move.Base.Target == MoveTarget.Self)
-                    sourceUnit.unit.ApplyBoosts(effects.Boosts);
-                else
-                    targetUnit.unit.ApplyBoosts(effects.Boosts);
-            }
+            yield return RunMoveEffects(move, sourceUnit.unit, targetUnit.unit);
         }
         else
         {
@@ -159,10 +152,35 @@ public class Battlesystem : MonoBehaviour
         }
     }
 
+    IEnumerator RunMoveEffects(Move move, Unit source, Unit target)
+    {
+        var effects = move.Base.Effects;
+        if (effects.Boosts != null)
+        {
+            if (move.Base.Target == MoveTarget.Self)
+                source.ApplyBoosts(effects.Boosts);
+            else
+                target.ApplyBoosts(effects.Boosts);
+        }
+
+        yield return ShowStatusChanges(source);
+        yield return ShowStatusChanges(target);
+
+    }
     IEnumerator CheckForBattleOver(BattleUnit faintedUnit)
     {
         if (!faintedUnit.IsPlayerUnit)
         {
+            int xpGain = Mathf.FloorToInt(
+                (faintedUnit.unit.Base.ExpYield * faintedUnit.unit.Level) / 7f
+            );
+
+            playerUnit.unit.XP += xpGain;
+
+            yield return dialogueBox.TypeDialogue(
+                $"{playerUnit.unit.Base.Name} gained {xpGain} XP!"
+            );
+
             BattleOver(true);
             yield break;
         }
@@ -190,14 +208,32 @@ public class Battlesystem : MonoBehaviour
     void BattleOver(bool won)
     {
         state = BattleState.BATTLEOVER;
+        playerParty.Units.ForEach(u => u.OnBattleOver());
         OnBattleOver?.Invoke(won);
     }
-
     public IEnumerator ShowDamageDetails(DamageDetails damageDetails)
     {
         if (damageDetails.Critical > 1f)
             yield return dialogueBox.TypeDialogue("A critical hit!");
     }
+
+    IEnumerator ShowStatusChanges(Unit unit)
+    {
+        while (unit.StatusChanges.Count > 0)
+        {
+            var message = unit.StatusChanges.Dequeue();
+            yield return dialogueBox.TypeDialogue(message);
+        }
+    }
+
+    void ChooseFirstTurn()
+    {
+        if (playerUnit.unit.Speed >= enemyUnit.unit.Speed)
+            ActionSelection();
+        else
+            StartCoroutine(EnemyMove());
+    }
+
 
     void Update()
     {
@@ -243,6 +279,8 @@ public class Battlesystem : MonoBehaviour
         }
     }
 
+  
+
     void HandleMoveSelection()
     {
         if (Input.GetKeyDown(KeyCode.RightArrow))
@@ -278,6 +316,8 @@ public class Battlesystem : MonoBehaviour
             if (playerUnit.unit.UseMp(selectedMove.Mpcost))
             {
                 Debug.Log("Remaining MP: " + playerUnit.unit.Mp);
+
+                playerUnit.Hud.UpdateMP();
 
                 dialogueBox.EnableMoveSelector(false);
                 dialogueBox.EnableDialogueText(true);

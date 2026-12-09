@@ -22,7 +22,7 @@ public class Unit
       }
     public int Mp { get; set; }
     public int HP { get; set; }
-
+    public int XP { get; set; }
     public List<Move> Moves { get; set; }
     public Unit(UnitBase unitBase, int level)
     {
@@ -34,6 +34,7 @@ public class Unit
     public Dictionary<Stat, int> Stats { get; private set; }
     public Dictionary<Stat, int> StatBoosts { get; private set; }
 
+    public Queue<string> StatusChanges { get; private set; } = new Queue<string>();
 
     public void Init()
     {
@@ -52,8 +53,17 @@ public class Unit
         }
 
         CalculateStats();
-        
 
+        XP = Base.GetXPForLevel(Level);
+
+
+        HP = MaxHp;
+        Mp = MaxMp;
+        ResetStatBoost();
+    }
+
+    void ResetStatBoost()
+    {
         StatBoosts = new Dictionary<Stat, int>()
         {
             { Stat.Attack, 0},
@@ -62,10 +72,6 @@ public class Unit
             { Stat.MagicDefense, 0},
             { Stat.Speed, 0},
         };
-       
-        HP = MaxHp;
-        Mp = MaxMp;
-
     }
 
     void CalculateStats()
@@ -97,6 +103,8 @@ public class Unit
 
     }
 
+
+
     public void ApplyBoosts(List<StatBoost> statBoosts)
     {
         foreach (var statBoost in statBoosts)
@@ -106,7 +114,15 @@ public class Unit
 
             StatBoosts[stat] = Mathf.Clamp(StatBoosts[stat] + boost, -5, 5);
 
+           
+
+            if (boost > 0)
+                StatusChanges.Enqueue($"{Base.Name}'s {stat} rose!");
+            else
+                StatusChanges.Enqueue($"{Base.Name}'s {stat} fell!");
+           
             Debug.Log($"Stat has been boosted to {StatBoosts[stat]}");
+
         }
     }
 
@@ -199,6 +215,11 @@ public class Unit
     {
         int r = Random.Range(0, Moves.Count);
         return Moves[r];
+    }
+
+    public void OnBattleOver()
+    {
+        ResetStatBoost();
     }
 
    
