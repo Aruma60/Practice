@@ -14,15 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::UnitBase
   name: 
   description: 
-  battleSprite: {fileID: 0}
-  maxHp: 500
-  attack: 40
+  battleSprite: {fileID: -2554221097170638692, guid: f3c6b0133e193d9409905ba32f4e29ce, type: 3}
+  maxHp: 650
+  attack: 55
   magic: 40
   maxMp: 10000
   speed: 100
   defense: 90
   magicDefense: 90
-  expYield: 10000
+  expYield: 100
   learnableMoves:
   - moveBase: {fileID: 11400000, guid: 2907b60cc3cd89d4c9727201400f40df, type: 2}
     level: 0

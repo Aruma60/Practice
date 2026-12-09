@@ -20,7 +20,7 @@ MonoBehaviour:
   magic: 30
   maxMp: 300
   speed: 80
-  defense: 60
+  defense: 45
   magicDefense: 60
   expYield: 120
   learnableMoves:

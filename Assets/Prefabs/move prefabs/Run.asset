@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MoveBase
   moveName: Run
   description: 
-  power: 0
-  mpcost: 40
+  power: 50
+  mpcost: 0
   category: 2
   effects:
     boosts:
