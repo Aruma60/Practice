@@ -29,5 +29,3 @@ MonoBehaviour:
     level: 1
   - moveBase: {fileID: 11400000, guid: 84349579418d7464ea4154b6c5f72272, type: 2}
     level: 1
-  - moveBase: {fileID: 11400000, guid: e6bfb710fa3cd704a846dc7f929a9e67, type: 2}
-    level: 1
