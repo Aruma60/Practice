@@ -15,7 +15,7 @@ MonoBehaviour:
   moveName: FINISH THEM!!
   description: If this doesnt end the fight, wuh oh.
   power: 140
-  mpcost: 35
+  mpcost: 0
   category: 0
   effects:
     boosts:

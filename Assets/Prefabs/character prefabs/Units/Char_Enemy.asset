@@ -16,7 +16,7 @@ MonoBehaviour:
   description: This is a test dummy, nothing more, nothing less.
   battleSprite: {fileID: -2739807658926110822, guid: 1f75960ee6d22fa41817aad1d921274f, type: 3}
   maxHp: 120
-  attack: 30
+  attack: 25
   magic: 20
   maxMp: 100000
   speed: 12
