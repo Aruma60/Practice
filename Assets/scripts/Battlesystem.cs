@@ -288,7 +288,10 @@ public class Battlesystem : MonoBehaviour
         {
             if (currentAction == 0)
             {
-                // Fight
+                dialogueBox.EnableActionSelector(false);
+                dialogueBox.EnableDialogueText(true);
+
+                StartCoroutine(PlayBasicAttack());
             }
             else if (currentAction == 1)
             {
@@ -301,8 +304,45 @@ public class Battlesystem : MonoBehaviour
         }
     }
 
-  
 
+    IEnumerator PlayBasicAttack()
+    {
+        state = BattleState.PERFORMMOVE;
+
+        yield return dialogueBox.TypeDialogue(
+            $"{playerUnit.unit.Base.Name} used Fight!"
+        );
+
+        
+        var damageDetails = enemyUnit.unit.TakeBasicAttack(playerUnit.unit);
+
+        
+        int mpRestored = Mathf.CeilToInt(playerUnit.unit.MaxMp * 0.1f);
+
+        playerUnit.unit.RestoreMp(mpRestored);
+
+        
+        enemyUnit.Hud.UpdateHP();
+        playerUnit.Hud.UpdateMP();
+
+        yield return ShowDamageDetails(damageDetails);
+
+        if (enemyUnit.unit.HP <= 0)
+        {
+            yield return dialogueBox.TypeDialogue(
+                $"{enemyUnit.unit.Base.Name} perished!"
+            );
+
+            yield return new WaitForSeconds(2f);
+
+            yield return CheckForBattleOver(enemyUnit);
+            yield break;
+        }
+
+        
+        if (state == BattleState.PERFORMMOVE)
+            yield return EnemyMove();
+    }
     void HandleMoveSelection()
     {
         if (Input.GetKeyDown(KeyCode.RightArrow))

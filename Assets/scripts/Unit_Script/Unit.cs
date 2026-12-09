@@ -223,8 +223,34 @@ public class Unit
 
        return damageDetails;
     }
-    
+    public DamageDetails TakeBasicAttack(Unit attacker)
+    {
+        float crit = 1f;
+
    
+        if (Random.value * 100f <= 7.37f)
+            crit = 2f;
+
+    
+        int damage = Mathf.FloorToInt(attacker.Attack * crit);
+
+        var damageDetails = new DamageDetails()
+        {
+            Critical = crit,
+            Fainted = false
+        };
+
+        HP -= damage;
+
+        if (HP <= 0)
+        {
+            HP = 0;
+            damageDetails.Fainted = true;
+        }
+
+        return damageDetails;
+    }
+
     public Move GetRandomMove()
     {
         int r = Random.Range(0, Moves.Count);

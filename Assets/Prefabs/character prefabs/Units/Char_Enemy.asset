@@ -12,20 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 91f335e39b2430b4ea1119fe42c9d8cb, type: 3}
   m_Name: Char_Enemy
   m_EditorClassIdentifier: Assembly-CSharp::UnitBase
-  name: Practice
+  name: VIllain
   description: This is a test dummy, nothing more, nothing less.
   battleSprite: {fileID: -7522720915820998843, guid: f1ed1d1036967ac48ae1535f09a58440, type: 3}
   maxHp: 120
-  attack: 144
-  magic: 130
-  maxMp: 100
+  attack: 30
+  magic: 20
+  maxMp: 100000
   speed: 12
-  defense: 120
-  magicDefense: 100
+  defense: 40
+  magicDefense: 40
+  expYield: 150
   learnableMoves:
+  - moveBase: {fileID: 11400000, guid: 282c9f83bc8a0bb428d568479cdffea8, type: 2}
+    level: 1
+  - moveBase: {fileID: 11400000, guid: 4daaaa0262163e447828431921e9398d, type: 2}
+    level: 16
+  - moveBase: {fileID: 11400000, guid: e2b0ef539c1258c4db689ff8881fa285, type: 2}
+    level: 18
   - moveBase: {fileID: 11400000, guid: 28a1fcfdbd609614ba0f8b583c8673bb, type: 2}
-    level: 1
-  - moveBase: {fileID: 11400000, guid: 36adef7f6ff9de148ad69d5ef6996f93, type: 2}
-    level: 1
-  - moveBase: {fileID: 11400000, guid: 84349579418d7464ea4154b6c5f72272, type: 2}
-    level: 1
+    level: 20
+  growthRate: 0

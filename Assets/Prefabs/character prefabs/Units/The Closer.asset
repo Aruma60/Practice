@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91f335e39b2430b4ea1119fe42c9d8cb, type: 3}
+  m_Name: The Closer
+  m_EditorClassIdentifier: Assembly-CSharp::UnitBase
+  name: The Closer
+  description: They finish the fight our team started
+  battleSprite: {fileID: 6740048815539328588, guid: 56134830378d18b459c80d4611d88498, type: 3}
+  maxHp: 90
+  attack: 80
+  magic: 20
+  maxMp: 250
+  speed: 50
+  defense: 20
+  magicDefense: 20
+  expYield: 900
+  learnableMoves:
+  - moveBase: {fileID: 11400000, guid: 42d3fe523bc787240873a765f52a7b13, type: 2}
+    level: 4
+  - moveBase: {fileID: 11400000, guid: 032ae8da533aaa64fa8a21c6c547e6b9, type: 2}
+    level: 20
+  growthRate: 0

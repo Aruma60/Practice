@@ -5,7 +5,11 @@ public class EnemyEncounter : MonoBehaviour
     [SerializeField] UnitBase unitBase;
     [SerializeField] int level;
     [SerializeField] string enemyID;
-
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetDefeatedEnemies()
+    {
+        defeatedEnemies.Clear();
+    }
     public static System.Collections.Generic.HashSet<string> defeatedEnemies =
         new System.Collections.Generic.HashSet<string>();
 
