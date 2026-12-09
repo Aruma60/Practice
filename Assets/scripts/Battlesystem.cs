@@ -19,6 +19,8 @@ public class Battlesystem : MonoBehaviour
     [SerializeField] BattleUnit enemyUnit;
     [SerializeField] BattleDialogueBox dialogueBox;
     [SerializeField] PartyScreen partyScreen;
+
+
     public event Action<bool> OnBattleOver;
 
     Squad playerParty;
@@ -79,6 +81,7 @@ public class Battlesystem : MonoBehaviour
     void ActionSelection()
     {
         state = BattleState.ACTIONSELECTION;
+
         StartCoroutine(dialogueBox.TypeDialogue("What will you do?"));
         dialogueBox.EnableActionSelector(true);
     }
@@ -351,7 +354,7 @@ public class Battlesystem : MonoBehaviour
         var damageDetails = enemyUnit.unit.TakeBasicAttack(playerUnit.unit);
 
         
-        int mpRestored = Mathf.CeilToInt(playerUnit.unit.MaxMp * 0.1f);
+        int mpRestored = Mathf.CeilToInt(playerUnit.unit.MaxMp * 0.35f);
 
         playerUnit.unit.RestoreMp(mpRestored);
 
@@ -399,6 +402,9 @@ public class Battlesystem : MonoBehaviour
             if (currentMove > 1)
                 currentMove -= 2;
         }
+         
+      
+            
 
         dialogueBox.UpdateMoveSelection(currentMove);
 
@@ -422,9 +428,14 @@ public class Battlesystem : MonoBehaviour
             }
             else
             {
+          
                 StartCoroutine(
                     dialogueBox.TypeDialogue("Not enough MP!")
+
                 );
+
+
+                ActionSelection();
             }
         }
     }

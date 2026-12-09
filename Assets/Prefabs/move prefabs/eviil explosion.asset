@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MoveBase
   moveName: Evil Explosion
   description: 
-  power: 80
+  power: 70
   mpcost: 0
   category: 0
   effects:
